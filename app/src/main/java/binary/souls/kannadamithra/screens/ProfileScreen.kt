@@ -24,7 +24,7 @@ import binary.souls.kannadamithra.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(onLogout: () -> Unit = {}) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -226,7 +226,7 @@ fun ProfileScreen() {
             Spacer(modifier = Modifier.height(28.dp))
 
             Button(
-                onClick = {},
+                onClick = onLogout,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)

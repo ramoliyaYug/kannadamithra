@@ -16,7 +16,8 @@ import binary.souls.kannadamithra.viewmodel.ChatViewModel
 @Composable
 fun MainApp(
     onTextToSpeech: (String) -> Unit = {},
-    chatViewModel: ChatViewModel? = null
+    chatViewModel: ChatViewModel? = null,
+    onLogout: () -> Unit = {}
 ) {
     var currentScreen by remember { mutableStateOf(0) }
 
@@ -94,7 +95,7 @@ fun MainApp(
                 }
                 1 -> PhrasePacksScreen()
                 2 -> MyWordsScreen(onTextToSpeech = onTextToSpeech)
-                3 -> ProfileScreen()
+                3 -> ProfileScreen(onLogout = onLogout)
             }
         }
     }
