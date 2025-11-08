@@ -1,6 +1,7 @@
 package binary.souls.kannadamithra.screens
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -39,13 +41,22 @@ fun LoginScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
 
+    var isButtonPressed by remember { mutableStateOf(false) }
+    val buttonScale by animateFloatAsState(
+        targetValue = if (isButtonPressed) 0.95f else 1f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessHigh)
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGray)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(LightGray, White)
+                )
+            )
             .verticalScroll(rememberScrollState())
     ) {
-        // Header with gradient
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -55,6 +66,7 @@ fun LoginScreen(
                         colors = listOf(DeepBlue, DeepBlueDark)
                     )
                 )
+                .shadow(elevation = 12.dp)
                 .padding(32.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -63,27 +75,29 @@ fun LoginScreen(
             ) {
                 Surface(
                     modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(20.dp)),
+                        .size(90.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .shadow(elevation = 8.dp),
                     color = White
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("ಕ", fontSize = 60.sp, fontWeight = FontWeight.Bold, color = DeepBlue)
+                        Text("ಕ", fontSize = 65.sp, fontWeight = FontWeight.ExtraBold, color = DeepBlue)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
                     "Kannada Mitra",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     color = White
                 )
                 Text(
                     "Your AI Kannada Tutor",
-                    fontSize = 14.sp,
-                    color = White.copy(alpha = 0.8f)
+                    fontSize = 15.sp,
+                    color = White.copy(alpha = 0.85f),
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -91,12 +105,12 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
+                .padding(32.dp)
         ) {
             Text(
                 "Welcome Back",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
                 color = DarkGray
             )
 
@@ -104,121 +118,133 @@ fun LoginScreen(
 
             Text(
                 "Sign in to continue learning",
-                fontSize = 14.sp,
-                color = NeutralGray
+                fontSize = 15.sp,
+                color = NeutralGray,
+                fontWeight = FontWeight.Medium
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            // Email field
             OutlinedTextField(
                 value = email,
                 onValueChange = {
                     email = it
                     errorMessage = ""
                 },
-                label = { Text("Email") },
-                leadingIcon = { Icon(Icons.Default.Email, "Email") },
+                label = { Text("Email Address", fontWeight = FontWeight.Medium) },
+                leadingIcon = { Icon(Icons.Default.Email, "Email", tint = DeepBlue) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp)),
-                shape = RoundedCornerShape(12.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 4.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DeepBlue,
-                    unfocusedBorderColor = LightNeutral
+                    unfocusedBorderColor = LightNeutral,
+                    focusedContainerColor = White,
+                    unfocusedContainerColor = White
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                enabled = !isLoading
+                enabled = !isLoading,
+                singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Password field
             OutlinedTextField(
                 value = password,
                 onValueChange = {
                     password = it
                     errorMessage = ""
                 },
-                label = { Text("Password") },
-                leadingIcon = { Icon(Icons.Default.Lock, "Lock") },
+                label = { Text("Password", fontWeight = FontWeight.Medium) },
+                leadingIcon = { Icon(Icons.Default.Lock, "Lock", tint = DeepBlue) },
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             if (showPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            "Toggle password"
+                            "Toggle password",
+                            tint = DeepBlue
                         )
                     }
                 },
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp)),
-                shape = RoundedCornerShape(12.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 4.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DeepBlue,
-                    unfocusedBorderColor = LightNeutral
+                    unfocusedBorderColor = LightNeutral,
+                    focusedContainerColor = White,
+                    unfocusedContainerColor = White
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                enabled = !isLoading
+                enabled = !isLoading,
+                singleLine = true
             )
 
             if (errorMessage.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     errorMessage,
                     color = Color(0xFFE53935),
-                    fontSize = 12.sp
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             Button(
                 onClick = {
                     if (email.isBlank() || password.isBlank()) {
                         errorMessage = "Please fill in all fields"
                     } else {
-                        // TODO: Call Firebase sign in
                         isLoading = true
-                        // Simulate login
                         onLoginSuccess()
                     }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = DeepBlue),
                 enabled = !isLoading
             ) {
                 if (isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = White, strokeWidth = 2.dp)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        color = White,
+                        strokeWidth = 2.5.dp
+                    )
                 } else {
-                    Text("Sign In", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = White)
+                    Text("Sign In", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = White)
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             TextButton(onClick = {}) {
-                Text("Forgot Password?", color = DeepBlue)
+                Text("Forgot Password?", color = DeepBlue, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            Divider(modifier = Modifier.fillMaxWidth())
+            Divider(modifier = Modifier.fillMaxWidth(), color = LightNeutral)
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Don't have an account? ", color = NeutralGray)
+                Text("Don't have an account? ", color = NeutralGray, fontWeight = FontWeight.Medium)
                 TextButton(onClick = onNavigateToSignUp) {
-                    Text("Sign Up", color = DeepBlue, fontWeight = FontWeight.Bold)
+                    Text("Sign Up", color = DeepBlue, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
             }
         }
@@ -240,7 +266,11 @@ fun SignUpScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGray)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(LightGray, White)
+                )
+            )
             .verticalScroll(rememberScrollState())
     ) {
         Box(
@@ -252,6 +282,7 @@ fun SignUpScreen(
                         colors = listOf(OrangePrimary, OrangePrimaryDark)
                     )
                 )
+                .shadow(elevation = 12.dp)
                 .padding(32.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -260,27 +291,29 @@ fun SignUpScreen(
             ) {
                 Surface(
                     modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(20.dp)),
+                        .size(90.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .shadow(elevation = 8.dp),
                     color = White
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("ಕ", fontSize = 60.sp, fontWeight = FontWeight.Bold, color = OrangePrimary)
+                        Text("ಕ", fontSize = 65.sp, fontWeight = FontWeight.ExtraBold, color = OrangePrimary)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
                     "Create Account",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     color = White
                 )
                 Text(
                     "Start your Kannada journey",
-                    fontSize = 14.sp,
-                    color = White.copy(alpha = 0.8f)
+                    fontSize = 15.sp,
+                    color = White.copy(alpha = 0.85f),
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -288,83 +321,97 @@ fun SignUpScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
+                .padding(32.dp)
         ) {
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it; errorMessage = "" },
-                label = { Text("Email") },
-                leadingIcon = { Icon(Icons.Default.Email, "Email") },
+                label = { Text("Email Address", fontWeight = FontWeight.Medium) },
+                leadingIcon = { Icon(Icons.Default.Email, "Email", tint = OrangePrimary) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp)),
-                shape = RoundedCornerShape(12.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 4.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = OrangePrimary,
-                    unfocusedBorderColor = LightNeutral
+                    unfocusedBorderColor = LightNeutral,
+                    focusedContainerColor = White,
+                    unfocusedContainerColor = White
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                enabled = !isLoading
+                enabled = !isLoading,
+                singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it; errorMessage = "" },
-                label = { Text("Password") },
-                leadingIcon = { Icon(Icons.Default.Lock, "Lock") },
+                label = { Text("Password", fontWeight = FontWeight.Medium) },
+                leadingIcon = { Icon(Icons.Default.Lock, "Lock", tint = OrangePrimary) },
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             if (showPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            "Toggle"
+                            "Toggle",
+                            tint = OrangePrimary
                         )
                     }
                 },
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp)),
-                shape = RoundedCornerShape(12.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 4.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = OrangePrimary,
-                    unfocusedBorderColor = LightNeutral
+                    unfocusedBorderColor = LightNeutral,
+                    focusedContainerColor = White,
+                    unfocusedContainerColor = White
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                enabled = !isLoading
+                enabled = !isLoading,
+                singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it; errorMessage = "" },
-                label = { Text("Confirm Password") },
-                leadingIcon = { Icon(Icons.Default.Lock, "Lock") },
+                label = { Text("Confirm Password", fontWeight = FontWeight.Medium) },
+                leadingIcon = { Icon(Icons.Default.Lock, "Lock", tint = OrangePrimary) },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp)),
-                shape = RoundedCornerShape(12.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 4.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = OrangePrimary,
-                    unfocusedBorderColor = LightNeutral
+                    unfocusedBorderColor = LightNeutral,
+                    focusedContainerColor = White,
+                    unfocusedContainerColor = White
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                enabled = !isLoading
+                enabled = !isLoading,
+                singleLine = true
             )
 
             if (errorMessage.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     errorMessage,
                     color = Color(0xFFE53935),
-                    fontSize = 12.sp
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             Button(
                 onClick = {
@@ -379,7 +426,6 @@ fun SignUpScreen(
                             errorMessage = "Password must be at least 6 characters"
                         }
                         else -> {
-                            // TODO: Call Firebase sign up
                             isLoading = true
                             onSignUpSuccess()
                         }
@@ -387,32 +433,37 @@ fun SignUpScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary),
                 enabled = !isLoading
             ) {
                 if (isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = White, strokeWidth = 2.dp)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        color = White,
+                        strokeWidth = 2.5.dp
+                    )
                 } else {
-                    Text("Create Account", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = White)
+                    Text("Create Account", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = White)
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Already have an account? ", color = NeutralGray)
+                Text("Already have an account? ", color = NeutralGray, fontWeight = FontWeight.Medium)
                 TextButton(onClick = onNavigateToLogin) {
-                    Text("Sign In", color = OrangePrimary, fontWeight = FontWeight.Bold)
+                    Text("Sign In", color = OrangePrimary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }

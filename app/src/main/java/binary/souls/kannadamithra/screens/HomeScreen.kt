@@ -1,6 +1,9 @@
 package binary.souls.kannadamithra.screens
 
-// ... existing imports ...import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.*
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,10 +20,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import binary.souls.kannadamithra.ui.theme.*
 import android.speech.tts.TextToSpeech
+import androidx.compose.runtime.setValue
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +41,6 @@ fun HomeScreen(onNavigateToChat: () -> Unit = {}) {
     val context = LocalContext.current
     var textToSpeech: TextToSpeech? by remember { mutableStateOf(null) }
 
-    // Using remember with the context as a key to handle object creation correctly
     val tts = remember(context) {
         lateinit var ttsInstance: TextToSpeech
         ttsInstance = TextToSpeech(context) { status ->
@@ -62,25 +66,36 @@ fun HomeScreen(onNavigateToChat: () -> Unit = {}) {
                 title = {
                     Text(
                         "Kannada Mitra",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 26.sp
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = {}) {
-                        Icon(Icons.Default.Menu, "Menu", tint = OrangePrimary)
+                        Icon(Icons.Default.Menu, "Menu", tint = OrangePrimary, modifier = Modifier.scale(1.1f))
                     }
                 },
                 actions = {
                     IconButton(onClick = {}) {
-                        Icon(Icons.Default.Notifications, "Notifications", tint = DeepBlue)
+                        Surface(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            color = DeepBlue.copy(alpha = 0.1f)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Notifications, "Notifications", tint = DeepBlue, modifier = Modifier.scale(0.9f))
+                            }
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = White,
                     titleContentColor = DarkGray
                 ),
-                modifier = Modifier.clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                modifier = Modifier
+                    .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                    .shadow(elevation = 8.dp)
             )
         }
     ) { innerPadding ->
@@ -89,148 +104,184 @@ fun HomeScreen(onNavigateToChat: () -> Unit = {}) {
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .background(LightGray)
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(LightGray, White)
+                    )
+                )
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Greeting card with gradient
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(24.dp))
                         .background(
                             brush = Brush.horizontalGradient(
-                                colors = listOf(OrangePrimary, OrangePrimary) // Assuming OrangePrimaryLight is defined elsewhere
+                                colors = listOf(OrangePrimary, OrangePrimaryLight)
                             )
                         )
-                        .padding(24.dp)
+                        .shadow(elevation = 12.dp)
+                        .padding(28.dp)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Hello, Learner!",
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold,
+                            "Hello, Learner! 👋",
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             color = White
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             "Ready to master Kannada today?",
-                            fontSize = 14.sp,
-                            color = White.copy(alpha = 0.9f)
+                            fontSize = 16.sp,
+                            color = White.copy(alpha = 0.9f),
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-                // Start Chat Button - Enhanced
                 Button(
                     onClick = onNavigateToChat,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(100.dp),
-                    // FIX: Set shape here instead of using Modifier.clip()
-                    shape = RoundedCornerShape(16.dp),
+                        .height(110.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .shadow(elevation = 10.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = DeepBlue
                     ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        Text("Start Chat", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = White)
-                        Text("Chat with AI Tutor", fontSize = 12.sp, color = White.copy(alpha = 0.8f))
+                        Text("💬", fontSize = 28.sp)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("Start Chat", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = White)
+                        Text("Chat with AI Tutor", fontSize = 13.sp, color = White.copy(alpha = 0.8f), fontWeight = FontWeight.Medium)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Continue Learning Button
                 Button(
                     onClick = {},
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp),
-                    // FIX: Set shape here instead of using Modifier.clip()
-                    shape = RoundedCornerShape(12.dp),
+                        .height(70.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .shadow(elevation = 8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = GreenAccent
                     ),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                 ) {
-                    Text("Continue Learning", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = White)
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Text("📚", fontSize = 22.sp)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text("Continue Learning", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = White)
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-                // Stats cards row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    StatCard(
-                        icon = "📚",
-                        title = "Phrase Packs",
-                        value = "8",
-                        color = OrangePrimary, // Using a valid color from your theme
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(animationSpec = tween(600)) + slideInVertically(initialOffsetY = { it / 2 }, animationSpec = tween(600)),
                         modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        icon = "⭐",
-                        title = "My Words",
-                        value = "23",
-                        color = DeepBlue, // Using a valid color from your theme
+                    ) {
+                        StatCard(
+                            icon = "📚",
+                            title = "Phrase Packs",
+                            value = "8",
+                            color = OrangePrimary
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(animationSpec = tween(700)) + slideInVertically(initialOffsetY = { it / 2 }, animationSpec = tween(700)),
                         modifier = Modifier.weight(1f)
-                    )
+                    ) {
+                        StatCard(
+                            icon = "⭐",
+                            title = "My Words",
+                            value = "23",
+                            color = DeepBlue
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-                // Recent Activity Section
                 Column(modifier = Modifier.align(Alignment.Start)) {
                     Text(
                         "Recent Activity",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         color = DarkGray
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Card(
                         modifier = Modifier
-                            .fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp), // Use shape parameter for Card as well
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .shadow(elevation = 8.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = Modifier.padding(20.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text("Greetings Pack", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text("Progress: 80%", fontSize = 12.sp, color = DarkGray.copy(alpha = 0.7f))
+                                    Text("Greetings Pack", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = DarkGray)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text("Progress: 80%", fontSize = 13.sp, color = NeutralGray, fontWeight = FontWeight.Medium)
                                 }
-                                Text("80%", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = GreenAccent)
+                                Surface(
+                                    modifier = Modifier
+                                        .size(50.dp)
+                                        .clip(RoundedCornerShape(12.dp)),
+                                    color = GreenAccent.copy(alpha = 0.15f)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text("80%", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = GreenAccent)
+                                    }
+                                }
                             }
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
                             LinearProgressIndicator(
                                 progress = { 0.8f },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(6.dp)),
                                 color = GreenAccent,
                                 trackColor = LightGray
                             )
@@ -238,7 +289,7 @@ fun HomeScreen(onNavigateToChat: () -> Unit = {}) {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
@@ -247,23 +298,25 @@ fun HomeScreen(onNavigateToChat: () -> Unit = {}) {
 @Composable
 fun StatCard(icon: String, title: String, value: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
     Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp), // Use shape parameter here
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .shadow(elevation = 8.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(icon, fontSize = 32.sp)
+            Text(icon, fontSize = 40.sp)
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = NeutralGray)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DarkGray)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(value, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color)
+            Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = color)
         }
     }
 }

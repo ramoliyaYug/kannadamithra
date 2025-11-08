@@ -1,9 +1,13 @@
 package binary.souls.kannadamithra.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
@@ -13,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -20,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import binary.souls.kannadamithra.ui.theme.*
 import android.speech.tts.TextToSpeech
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import java.util.Locale
 
 data class PhrasePack(val emoji: String, val title: String, val count: Int, val progress: Float)
@@ -76,7 +81,7 @@ fun PhrasePacksScreen() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Phrase Packs", fontWeight = FontWeight.Bold, color = White) },
+                    title = { Text("Phrase Packs", fontWeight = FontWeight.ExtraBold, color = White, fontSize = 24.sp) },
                     navigationIcon = {
                         IconButton(onClick = {}) {
                             Icon(Icons.Default.Menu, "Menu", tint = White)
@@ -90,7 +95,9 @@ fun PhrasePacksScreen() {
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = PurpleAccent
                     ),
-                    modifier = Modifier.clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                        .shadow(elevation = 8.dp)
                 )
             },
             containerColor = LightGray
@@ -99,56 +106,69 @@ fun PhrasePacksScreen() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(16.dp),
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
                     Text(
                         "Popular Packs",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.padding(bottom = 8.dp),
                         color = DarkGray
                     )
                 }
-                items(packs) { pack ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                selectedPack = pack
-                                showDetail = true
-                            }
-                            .clip(RoundedCornerShape(16.dp)),
-                        colors = CardDefaults.cardColors(containerColor = White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                items(packs.withIndex().toList()) { (index, pack) ->
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }, animationSpec = androidx.compose.animation.core.tween(300 + index * 50))
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                "${pack.emoji} ${pack.title}",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = DarkGray
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("${pack.count} phrases", fontSize = 12.sp, color = NeutralGray)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            LinearProgressIndicator(
-                                progress = { pack.progress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
-                                color = if (pack.progress > 0.5f) GreenAccent else OrangePrimary,
-                                trackColor = LightGray
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "Progress: ${(pack.progress * 100).toInt()}%",
-                                fontSize = 12.sp,
-                                color = NeutralGray,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selectedPack = pack
+                                    showDetail = true
+                                }
+                                .clip(RoundedCornerShape(18.dp))
+                                .shadow(elevation = 6.dp),
+                            colors = CardDefaults.cardColors(containerColor = White),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(18.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        pack.emoji,
+                                        fontSize = 32.sp,
+                                        modifier = Modifier.padding(end = 12.dp)
+                                    )
+                                    Text(
+                                        pack.title,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 20.sp,
+                                        color = DarkGray
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text("${pack.count} phrases", fontSize = 13.sp, color = NeutralGray, fontWeight = FontWeight.Medium)
+                                Spacer(modifier = Modifier.height(14.dp))
+                                LinearProgressIndicator(
+                                    progress = { pack.progress },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(6.dp)),
+                                    color = if (pack.progress > 0.5f) GreenAccent else OrangePrimary,
+                                    trackColor = LightGray
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text(
+                                    "Progress: ${(pack.progress * 100).toInt()}%",
+                                    fontSize = 12.sp,
+                                    color = NeutralGray,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
@@ -177,7 +197,7 @@ fun PhraseDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(pack.title, fontWeight = FontWeight.Bold, color = White) },
+                title = { Text(pack.title, fontWeight = FontWeight.ExtraBold, color = White, fontSize = 24.sp) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = White)
@@ -186,7 +206,9 @@ fun PhraseDetailScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = PurpleAccent
                 ),
-                modifier = Modifier.clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                modifier = Modifier
+                    .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                    .shadow(elevation = 8.dp)
             )
         },
         containerColor = LightGray
@@ -195,36 +217,49 @@ fun PhraseDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                phrases[phraseIndex].kannada,
-                fontSize = 40.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp),
-                color = OrangePrimary
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        color = PurpleAccent.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(20.dp)
+                    )
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    phrases[phraseIndex].kannada,
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = PurpleAccent
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
-                    .clip(RoundedCornerShape(16.dp)),
+                    .clip(RoundedCornerShape(18.dp))
+                    .shadow(elevation = 6.dp),
                 colors = CardDefaults.cardColors(containerColor = White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Pronunciation", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeepBlue)
-                    Text(phrases[phraseIndex].phonetic, fontSize = 18.sp, color = DarkGray)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("Meaning", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeepBlue)
-                    Text(phrases[phraseIndex].english, fontSize = 18.sp, color = DarkGray)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("Usage", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DeepBlue)
-                    Text(phrases[phraseIndex].usage, fontSize = 14.sp, color = NeutralGray)
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Text("Pronunciation", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PurpleAccent)
+                    Text(phrases[phraseIndex].phonetic, fontSize = 18.sp, color = DarkGray, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Meaning", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PurpleAccent)
+                    Text(phrases[phraseIndex].english, fontSize = 18.sp, color = DarkGray, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text("Usage", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PurpleAccent)
+                    Text(phrases[phraseIndex].usage, fontSize = 14.sp, color = NeutralGray, fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -241,10 +276,14 @@ fun PhraseDetailScreen(
                         containerColor = DeepBlue,
                         disabledContainerColor = LightNeutral
                     ),
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .shadow(elevation = 4.dp)
                 ) {
-                    Text("◀ Previous")
+                    Text("◀ Previous", fontWeight = FontWeight.Bold)
                 }
+                Spacer(modifier = Modifier.width(12.dp))
                 Button(
                     onClick = { if (phraseIndex < phrases.size - 1) phraseIndex++ },
                     enabled = phraseIndex < phrases.size - 1,
@@ -252,62 +291,63 @@ fun PhraseDetailScreen(
                         containerColor = DeepBlue,
                         disabledContainerColor = LightNeutral
                     ),
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .shadow(elevation = 4.dp)
                 ) {
-                    Text("Next ▶")
+                    Text("Next ▶", fontWeight = FontWeight.Bold)
                 }
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 24.dp),
+                    .padding(top = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Button(
                     onClick = {},
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(RoundedCornerShape(12.dp))
+                        .shadow(elevation = 4.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = PinkAccent
                     )
                 ) {
-                    Text("⭐ Save", color = White)
+                    Text("⭐ Save", color = White, fontWeight = FontWeight.Bold)
                 }
                 Button(
                     onClick = {},
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp)),
+                        .clip(RoundedCornerShape(12.dp))
+                        .shadow(elevation = 4.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = GreenAccent
                     )
                 ) {
-                    Text("🎯 Practice", color = White)
+                    Text("🎯 Practice", color = White, fontWeight = FontWeight.Bold)
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            IconButton(
-                onClick = {
-                    textToSpeech?.speak(phrases[phraseIndex].kannada, TextToSpeech.QUEUE_FLUSH, null)
-                },
-                modifier = Modifier.size(56.dp)
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Surface(
+                modifier = Modifier
+                    .size(70.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shadow(elevation = 8.dp),
+                color = DeepBlue
             ) {
-                Surface(
-                    color = DeepBlue,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                IconButton(
+                    onClick = {
+                        textToSpeech?.speak(phrases[phraseIndex].kannada, TextToSpeech.QUEUE_FLUSH, null)
+                    },
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Text("🔊", fontSize = 28.sp)
-                    }
+                    Text("🔊", fontSize = 36.sp)
                 }
             }
         }

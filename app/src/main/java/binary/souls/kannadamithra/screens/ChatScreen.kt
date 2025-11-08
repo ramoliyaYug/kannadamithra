@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -69,11 +70,21 @@ fun ChatScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "AI Tutor",
-                        fontWeight = FontWeight.Bold,
-                        color = White
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "AI Tutor",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 22.sp,
+                            color = White
+                        )
+                        Surface(
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .size(8.dp),
+                            color = GreenAccent,
+                            shape = CircleShape
+                        ) {}
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = {}) {
@@ -88,7 +99,9 @@ fun ChatScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = DeepBlue
                 ),
-                modifier = Modifier.clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                modifier = Modifier
+                    .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
+                    .shadow(elevation = 8.dp)
             )
         },
         containerColor = LightGray
@@ -111,7 +124,7 @@ fun ChatScreen(
                 items(messages.reversed()) { message ->
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn() + slideInVertically()
+                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 })
                     ) {
                         MessageBubble(
                             message = message,
@@ -132,11 +145,21 @@ fun ChatScreen(
                                 .padding(12.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = DeepBlue,
-                                strokeWidth = 2.dp
-                            )
+                            Surface(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(12.dp)),
+                                color = White,
+                                shadowElevation = 4.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = DeepBlue,
+                                        strokeWidth = 2.dp
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -167,38 +190,38 @@ fun MessageBubble(message: ChatMessage, onPlayAudio: () -> Unit = {}) {
         if (message.isUser) {
             Surface(
                 color = DeepBlue,
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp),
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 4.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
                 modifier = Modifier
                     .widthIn(max = 280.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                shadowElevation = 4.dp
+                    .clip(RoundedCornerShape(24.dp)),
+                shadowElevation = 6.dp
             ) {
                 Text(
                     text = message.english,
                     color = White,
-                    modifier = Modifier.padding(12.dp),
-                    fontSize = 14.sp,
+                    modifier = Modifier.padding(14.dp),
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
         } else {
             Surface(
                 color = White,
-                shape = RoundedCornerShape(topStart = 4.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 20.dp),
+                shape = RoundedCornerShape(topStart = 4.dp, topEnd = 24.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
                 modifier = Modifier
                     .widthIn(max = 300.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                shadowElevation = 4.dp
+                    .clip(RoundedCornerShape(24.dp)),
+                shadowElevation = 6.dp
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(modifier = Modifier.padding(14.dp)) {
                     if (message.kannada.isNotBlank()) {
                         Text(
                             text = message.kannada,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             color = OrangePrimary
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                     }
 
                     if (message.phonetic.isNotBlank()) {
@@ -208,29 +231,43 @@ fun MessageBubble(message: ChatMessage, onPlayAudio: () -> Unit = {}) {
                             color = NeutralGray,
                             fontWeight = FontWeight.Medium
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                     }
 
                     Text(
                         text = message.english,
-                        fontSize = 12.sp,
+                        fontSize = 13.sp,
                         color = NeutralGray
                     )
 
                     Row(
                         modifier = Modifier
-                            .padding(top = 8.dp)
+                            .padding(top = 10.dp)
                             .align(Alignment.End),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (message.kannada.isNotBlank()) {
-                            IconButton(onClick = onPlayAudio, modifier = Modifier.size(28.dp)) {
-                                Text("🔊", fontSize = 16.sp)
+                            Surface(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                                color = DeepBlue.copy(alpha = 0.1f)
+                            ) {
+                                IconButton(onClick = onPlayAudio, modifier = Modifier.size(32.dp)) {
+                                    Text("🔊", fontSize = 16.sp)
+                                }
                             }
                         }
-                        IconButton(onClick = {}, modifier = Modifier.size(28.dp)) {
-                            Text("⭐", fontSize = 16.sp)
+                        Surface(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                            color = OrangePrimary.copy(alpha = 0.1f)
+                        ) {
+                            IconButton(onClick = {}, modifier = Modifier.size(32.dp)) {
+                                Text("⭐", fontSize = 16.sp)
+                            }
                         }
                     }
                 }
@@ -248,42 +285,44 @@ fun ChatInputBar(
     isEnabled: Boolean = true
 ) {
     Column {
-        Divider(color = LightNeutral)
+        Divider(color = LightNeutral, thickness = 1.dp)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(White)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
                 value = inputText,
                 onValueChange = onInputChange,
-                placeholder = { Text("Type a message...", color = NeutralGray) },
+                placeholder = { Text("Type a message...", color = NeutralGray, fontWeight = FontWeight.Medium) },
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(24.dp)),
+                    .clip(RoundedCornerShape(24.dp))
+                    .shadow(elevation = 2.dp),
                 shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DeepBlue,
+                    focusedBorderColor = DeepBlue.copy(alpha = 0.5f),
                     unfocusedBorderColor = LightNeutral,
-                    focusedTextColor = DarkGray,
-                    unfocusedTextColor = DarkGray
+                    focusedContainerColor = White,
+                    unfocusedContainerColor = White
                 ),
                 maxLines = 5,
-                textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
+                textStyle = LocalTextStyle.current.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
                 enabled = isEnabled
             )
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             val showSendButton = inputText.isNotBlank()
 
             Button(
                 onClick = if (showSendButton) onSendClick else onMicClick,
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape),
+                    .size(50.dp)
+                    .clip(CircleShape)
+                    .shadow(elevation = 4.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (showSendButton) DeepBlue else OrangePrimary,
                     disabledContainerColor = LightNeutral
@@ -295,7 +334,7 @@ fun ChatInputBar(
                     imageVector = if (showSendButton) Icons.AutoMirrored.Filled.Send else Icons.Default.Mic,
                     contentDescription = if (showSendButton) "Send" else "Record",
                     tint = if (isEnabled) White else NeutralGray,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
