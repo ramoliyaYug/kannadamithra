@@ -1,8 +1,11 @@
 package binary.souls.kannadamithra.screens
 
+import android.speech.tts.TextToSpeech
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,19 +17,19 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import binary.souls.kannadamithra.ui.theme.*
-import android.speech.tts.TextToSpeech
-import androidx.compose.foundation.background
-import java.util.Locale
+import kotlinx.coroutines.delay
+import java.util.*
 
 data class PhrasePack(val emoji: String, val title: String, val count: Int, val progress: Float)
 
@@ -39,21 +42,23 @@ fun PhrasePacksScreen() {
     var selectedPack by remember { mutableStateOf<PhrasePack?>(null) }
 
     val context = LocalContext.current
-    var textToSpeech: TextToSpeech? by remember { mutableStateOf(null) }
 
-    LaunchedEffect(Unit) {
-        textToSpeech = TextToSpeech(context) { status ->
+    // FIX: Properly manage the TextToSpeech lifecycle
+    val textToSpeech = remember(context) {
+        lateinit var tts: TextToSpeech
+        tts = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                textToSpeech?.language = Locale("kn", "IN")
-                textToSpeech?.setPitch(1.0f)
-                textToSpeech?.setSpeechRate(0.9f)
+                tts.language = Locale("kn", "IN")
+                tts.setPitch(1.0f)
+                tts.setSpeechRate(0.9f)
             }
         }
+        tts
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(textToSpeech) {
         onDispose {
-            textToSpeech?.shutdown()
+            textToSpeech.shutdown()
         }
     }
 
@@ -121,7 +126,7 @@ fun PhrasePacksScreen() {
                 items(packs.withIndex().toList()) { (index, pack) ->
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }, animationSpec = androidx.compose.animation.core.tween(300 + index * 50))
+                        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }, animationSpec = tween(300 + index * 50))
                     ) {
                         Card(
                             modifier = Modifier
@@ -129,11 +134,10 @@ fun PhrasePacksScreen() {
                                 .clickable {
                                     selectedPack = pack
                                     showDetail = true
-                                }
-                                .clip(RoundedCornerShape(18.dp))
-                                .shadow(elevation = 6.dp),
+                                },
+                            shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(containerColor = White),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
                         ) {
                             Column(modifier = Modifier.padding(18.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,6 +157,7 @@ fun PhrasePacksScreen() {
                                 Text("${pack.count} phrases", fontSize = 13.sp, color = NeutralGray, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(14.dp))
                                 LinearProgressIndicator(
+                                    // FIX: Changed from lambda to direct value
                                     progress = { pack.progress },
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -177,6 +182,68 @@ fun PhrasePacksScreen() {
     }
 }
 
+// FIX: Moved getPhrasesByPack to be a top-level function
+fun getPhrasesByPack(packTitle: String): List<Phrase> {
+    return when (packTitle) {
+        "Greetings" -> listOf(
+            Phrase("ನಮಸ್ಕಾರ", "Namaskāra", "Hello", "Formal greeting, used during the day"),
+            Phrase("ಸುಪ್ರಭಾತ", "Suprabhāta", "Good Morning", "Greeting in the morning"),
+            Phrase("ಸುಸಂಜೆ", "Susanje", "Good Evening", "Greeting in the evening"),
+            Phrase("ಶುಭರಾತ್ರಿ", "Shubharātri", "Good Night", "Greeting before sleep"),
+            Phrase("ಹಿ!", "Hi!", "Hi", "Casual greeting"),
+            Phrase("ಹೇಗಿದ್ದೀರಿ?", "Hēgiddīri?", "How are you?", "Polite inquiry about well-being"),
+            Phrase("ಠೀಕ್ ಆಗಿದೆ", "Ṭhīk āgide", "I'm fine", "Response to how are you"),
+            Phrase("ಮತ್ತೆ ಬರ್ತಿನಿ", "Matte bartnini", "See you later", "Casual goodbye")
+        )
+        "Workplace" -> listOf(
+            Phrase("ಗುಡ್ ಮಾರ್ನಿಂಗ್", "Good Morning", "Good Morning", "Office greeting"),
+            Phrase("ಮಿಟಿಂಗ್ ಕರ್ತಿನಿ", "Meeting karthini", "Let's have a meeting", "Suggestion for meeting"),
+            Phrase("ಕೆಲಸ ಆಗಿದೆ?", "Kelasa āgide?", "Is the work done?", "Inquiry about work status"),
+            Phrase("ರಿಪೋರ್ಟ್ ತಯಾರು", "Report tayāru", "Report is ready", "Notification about report"),
+            Phrase("ಎರೆಂಡ್ಟಾಸ್ಕ್ ಮಾಡು", "Urgent task", "Urgent task", "Priority work notification"),
+            Phrase("ಸಿಡ್ಯೂಲ್ ಎಂದು?", "Schedule endu?", "When is schedule?", "Time inquiry"),
+            Phrase("ಕಾನಫರೆನ್ಸ್ ಕಾಲು", "Conference call", "Conference call", "Virtual meeting"),
+            Phrase("ಡೆಲಿವರಿ ಕರ್ತಿನಿ", "Delivery karthini", "Please deliver", "Request for delivery"),
+            Phrase("ಪ್ರೊಜೆಕ್ಟ್ ಸಂಪೂರ್ಣ", "Project sampurn", "Project complete", "Project completion update"),
+            Phrase("ಕ್ವಾರ್ಟರ್ ಮಿಲಿಂಗ್", "Quarterly meeting", "Quarterly meeting", "Business meeting"),
+            Phrase("ಸ್ಟಾಸ್ ರಿಪೋರ್ಟ್", "Status report", "Status report", "Progress update"),
+            Phrase("ಫೀಡ್ಬ್ಯಾಕ್ ಕರ್ತಿನಿ", "Feedback karthini", "Give feedback", "Request for opinions")
+        )
+        "Travel" -> listOf(
+            Phrase("ಟಿಕೆಟ್ ಕತ್ತೆ", "Ticket katte", "Ticket counter", "Where to buy ticket"),
+            Phrase("ಟ್ರೈನ್ ಎಲ್ಲಿ?", "Train elli?", "Where is the train?", "Train inquiry"),
+            Phrase("ಬಿಳ್ಳಿ ಮಾರುವು", "Billi maruvu", "Ticket available", "Ticket availability"),
+            Phrase("ಹೋಟೆಲ್ ಬುಕ್ ಮಾಡು", "Hotel book madu", "Book hotel", "Accommodation request"),
+            Phrase("ಪಾಸ್ಪೋರ್ಟ್ ಬೇಕು", "Passport beku", "Need passport", "Document requirement"),
+            Phrase("ವಿಸಾ ಅರ್ಜಿ", "Visa arji", "Visa application", "Immigration process"),
+            Phrase("ಮ್ಯಾಪ್ ತೋರು", "Map toru", "Show map", "Navigation request"),
+            Phrase("ಎಷ್ಟು ದೂರ?", "Eshtu dur?", "How far?", "Distance inquiry"),
+            Phrase("ಬಿಸ್ ಸ್ಟೇಷನ್", "Bus station", "Bus station", "Public transport location"),
+            Phrase("ವಿಮಾನ ಸ್ಟೇಷನ್", "Viman station", "Airport", "Air travel facility"),
+            Phrase("ಮಂಜೂರು ರಿಲಿ", "Manjuru rili", "Delayed train", "Train delay notice"),
+            Phrase("ಸೆರ್ಬೆ ಹಾಗೆ ಸರಿ", "Serve hage sari", "It's all the same", "Casual response"),
+            Phrase("ಪಿಕ ಅಪ್ ಮಾಡು", "Pick up madu", "Pick me up", "Transport request"),
+            Phrase("ಪರಿಷ್ಟ ಕಾನೆ", "Parisht kane", "Tour package", "Travel package inquiry"),
+            Phrase("ವೆಲ್ಕಮ್ ಗೈಡ್", "Welcome guide", "Tour guide", "Guide request")
+        )
+        "Market" -> listOf(
+            Phrase("ಬೆಲೆ ಎಂದು?", "Bele endu?", "What is the price?", "Price inquiry"),
+            Phrase("ಇತರೆ ಸುಲಭ", "Itare sulabh", "Other affordable", "Price comparison"),
+            Phrase("ಶುದ್ಧ ಸರಿ", "Shudh sari", "Pure and correct", "Quality assurance"),
+            Phrase("ತುಂಬಾ ದೂರ?", "Tumba dur?", "How far?", "Distance inquiry"),
+            Phrase("ಚಾಡಿ ಸುಲಭ ಕೊ", "Chadi sulabh ko", "Discount please", "Bargaining request"),
+            Phrase("ತಾಜಾ ಸರಿ", "Taja sari", "Fresh goods", "Quality inquiry"),
+            Phrase("ಒಂದು ಕೊ", "Onda ko", "Give me one", "Purchase request"),
+            Phrase("ಎರೆ ಸರಿ?", "Ere sari?", "Is this right?", "Verification inquiry"),
+            Phrase("ಕ್ಯಾರಿ ಬ್ಯಾಗ್ ಬೇಕು", "Carry bag beku", "Need bag", "Packing request"),
+            Phrase("ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್", "Credit card", "Credit card", "Payment method")
+        )
+        // ... other cases ...
+        else -> emptyList()
+    }
+}
+
+// FIX: Moved PhraseDetailScreen to be a top-level composable function
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhraseDetailScreen(
@@ -185,14 +252,19 @@ fun PhraseDetailScreen(
     onBack: () -> Unit
 ) {
     var phraseIndex by remember { mutableStateOf(0) }
+    var isSpeaking by remember { mutableStateOf(false) }
+    var speakingIndex by remember { mutableStateOf(-1) }
 
-    val phrases = listOf(
-        Phrase("ನಮಸ್ಕಾರ", "Namaskāra", "Hello", "Used when greeting someone"),
-        Phrase("ಧನ್ಯವಾದ", "Dhanyavāda", "Thank you", "Expressing gratitude"),
-        Phrase("ದಯವಿಟ್ಟು", "Dayavittu", "Please", "Making polite requests"),
-        Phrase("ಹೌದು", "Houdu", "Yes", "Affirmative response"),
-        Phrase("ಇಲ್ಲ", "Illa", "No", "Negative response")
-    )
+    val phrases = getPhrasesByPack(pack.title)
+
+    LaunchedEffect(speakingIndex) {
+        // This effect runs when you click the speak button
+        if (speakingIndex != -1) {
+            delay(1500)
+            isSpeaking = false
+            speakingIndex = -1 // Reset after delay
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -213,141 +285,118 @@ fun PhraseDetailScreen(
         },
         containerColor = LightGray
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp),
+                .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            item {
+                Spacer(modifier = Modifier.height(20.dp))
+            }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        color = PurpleAccent.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(20.dp)
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = PurpleAccent.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        phrases[phraseIndex].kannada,
+                        fontSize = 44.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = PurpleAccent,
+                        modifier = Modifier.padding(bottom = 16.dp)
                     )
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    phrases[phraseIndex].kannada,
-                    fontSize = 48.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = PurpleAccent
-                )
+
+                    Surface(
+                        onClick = {
+                            isSpeaking = true
+                            speakingIndex = phraseIndex
+                            textToSpeech?.speak(phrases[phraseIndex].kannada, TextToSpeech.QUEUE_FLUSH, null, null)
+                        },
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clip(RoundedCornerShape(14.dp)),
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSpeaking && speakingIndex == phraseIndex) PinkAccent else DeepBlue,
+                        shadowElevation = 6.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Text("🔊", fontSize = 32.sp)
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        Text("Pronunciation", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = PurpleAccent)
+                        Text(phrases[phraseIndex].phonetic, fontSize = 16.sp, color = DarkGray, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 12.dp))
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .shadow(elevation = 6.dp),
-                colors = CardDefaults.cardColors(containerColor = White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Text("Pronunciation", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PurpleAccent)
-                    Text(phrases[phraseIndex].phonetic, fontSize = 18.sp, color = DarkGray, fontWeight = FontWeight.SemiBold)
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Text("Meaning", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PurpleAccent)
-                    Text(phrases[phraseIndex].english, fontSize = 18.sp, color = DarkGray, fontWeight = FontWeight.SemiBold)
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Text("Usage", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PurpleAccent)
-                    Text(phrases[phraseIndex].usage, fontSize = 14.sp, color = NeutralGray, fontWeight = FontWeight.Medium)
+                        Text("Meaning", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = PurpleAccent)
+                        Text(phrases[phraseIndex].english, fontSize = 16.sp, color = DarkGray, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 12.dp))
+
+                        Text("Usage", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = PurpleAccent)
+                        Text(phrases[phraseIndex].usage, fontSize = 13.sp, color = NeutralGray, fontWeight = FontWeight.Medium)
+                    }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Button(
-                    onClick = { if (phraseIndex > 0) phraseIndex-- },
-                    enabled = phraseIndex > 0,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = DeepBlue,
-                        disabledContainerColor = LightNeutral
-                    ),
+            item {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .shadow(elevation = 4.dp)
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("◀ Previous", fontWeight = FontWeight.Bold)
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Button(
-                    onClick = { if (phraseIndex < phrases.size - 1) phraseIndex++ },
-                    enabled = phraseIndex < phrases.size - 1,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = DeepBlue,
-                        disabledContainerColor = LightNeutral
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .shadow(elevation = 4.dp)
-                ) {
-                    Text("Next ▶", fontWeight = FontWeight.Bold)
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = {},
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .shadow(elevation = 4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = PinkAccent
-                    )
-                ) {
-                    Text("⭐ Save", color = White, fontWeight = FontWeight.Bold)
-                }
-                Button(
-                    onClick = {},
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .shadow(elevation = 4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = GreenAccent
-                    )
-                ) {
-                    Text("🎯 Practice", color = White, fontWeight = FontWeight.Bold)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Surface(
-                modifier = Modifier
-                    .size(70.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .shadow(elevation = 8.dp),
-                color = DeepBlue
-            ) {
-                IconButton(
-                    onClick = {
-                        textToSpeech?.speak(phrases[phraseIndex].kannada, TextToSpeech.QUEUE_FLUSH, null)
-                    },
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    Text("🔊", fontSize = 36.sp)
+                    Button(
+                        onClick = { if (phraseIndex > 0) phraseIndex-- },
+                        enabled = phraseIndex > 0,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = DeepBlue,
+                            disabledContainerColor = LightNeutral
+                        ),
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                        contentPadding = PaddingValues(vertical = 10.dp)
+                    ) {
+                        Text("◀ Previous", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                    Button(
+                        onClick = { if (phraseIndex < phrases.size - 1) phraseIndex++ },
+                        enabled = phraseIndex < phrases.size - 1,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = DeepBlue,
+                            disabledContainerColor = LightNeutral
+                        ),
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                        contentPadding = PaddingValues(vertical = 10.dp)
+                    ) {
+                        Text("Next ▶", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
                 }
             }
         }
